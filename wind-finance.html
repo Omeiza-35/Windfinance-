@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wind – Crypto to Fiat. Pay Anywhere.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #050d1a;
+    --navy2: #0a1628;
+    --blue: #0a4bda;
+    --blue-bright: #1a6fff;
+    --blue-glow: #3d8bff;
+    --cyan: #00d4ff;
+    --white: #ffffff;
+    --white-60: rgba(255,255,255,0.6);
+    --white-20: rgba(255,255,255,0.08);
+    --white-10: rgba(255,255,255,0.05);
+    --green: #00e5a0;
+    --red: #ff4d6a;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(255,255,255,0.09);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; line-height: 1.1; }
+
+  /* ---- NOISE OVERLAY ---- */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: .4;
+  }
+
+  /* ---- NAV ---- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw;
+    height: 68px;
+    background: rgba(5,13,26,0.85);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .logo svg { width: 34px; height: 34px; }
+
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .nav-links a {
+    color: var(--white-60);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-cta {
+    display: flex; gap: 12px; align-items: center;
+  }
+
+  .btn-ghost {
+    background: none;
+    border: 1px solid var(--card-border);
+    color: var(--white);
+    padding: 9px 20px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    text-decoration: none;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.3); background: var(--white-10); }
+
+  .btn-primary {
+    background: var(--blue);
+    border: none;
+    color: var(--white);
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--blue-bright); transform: translateY(-1px); }
+
+  /* ---- HERO ---- */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 5vw 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 65% 50%, rgba(10,75,218,0.22) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(0,212,255,0.08) 0%, transparent 60%),
+      var(--navy);
+  }
+
+  /* Animated wave lines */
+  .wave-lines {
+    position: absolute; right: -5%; top: 10%; width: 60%; height: 80%;
+    z-index: 1; opacity: 0.25;
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    max-width: 600px;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(10,75,218,0.2);
+    border: 1px solid rgba(10,75,218,0.4);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--blue-glow);
+    margin-bottom: 28px;
+    animation: fadeUp .6s ease both;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--cyan);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,212,255,0.5); }
+    50% { opacity: .7; box-shadow: 0 0 0 6px rgba(0,212,255,0); }
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 24px;
+    animation: fadeUp .7s .1s ease both;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--blue-glow), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--white-60);
+    max-width: 480px;
+    margin-bottom: 40px;
+    font-weight: 300;
+    animation: fadeUp .7s .2s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    margin-bottom: 56px;
+    animation: fadeUp .7s .3s ease both;
+  }
+
+  .btn-large {
+    padding: 16px 32px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .platforms {
+    display: flex; gap: 20px; align-items: center;
+    animation: fadeUp .7s .4s ease both;
+  }
+
+  .platform-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 0.82rem;
+    color: var(--white-60);
+    transition: border-color .2s;
+  }
+  .platform-pill:hover { border-color: rgba(255,255,255,0.2); }
+
+  /* Phone mockup */
+  .hero-phone {
+    position: absolute;
+    right: 6vw;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    animation: floatPhone 6s ease-in-out infinite, fadeRight .8s .2s ease both;
+  }
+
+  @keyframes floatPhone {
+    0%,100% { transform: translateY(-50%) rotate(-2deg); }
+    50% { transform: translateY(calc(-50% - 18px)) rotate(2deg); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeRight {
+    from { opacity: 0; transform: translateY(-50%) translateX(40px); }
+    to { opacity: 1; transform: translateY(-50%) translateX(0); }
+  }
+
+  .phone-frame {
+    width: 280px;
+    background: #0f1c32;
+    border-radius: 40px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    padding: 20px 16px;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 60px rgba(10,75,218,0.2);
+    position: relative;
+  }
+
+  .phone-notch {
+    width: 80px; height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 100px;
+    margin: 0 auto 20px;
+  }
+
+  .phone-balance-label { font-size: 0.7rem; color: var(--white-60); margin-bottom: 4px; }
+  .phone-balance {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+  }
+  .phone-balance sup { font-size: 1rem; font-weight: 400; vertical-align: top; margin-top: 6px; display: inline-block; }
+
+  .phone-actions {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; margin-bottom: 24px;
+  }
+  .phone-action {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-size: 0.65rem; color: var(--white-60);
+  }
+  .phone-action-icon {
+    width: 40px; height: 40px;
+    background: var(--white-20);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+
+  .phone-section-title {
+    display: flex; justify-content: space-between;
+    font-size: 0.72rem; color: var(--white-60);
+    margin-bottom: 10px;
+  }
+  .phone-section-title span:last-child { color: var(--blue-glow); }
+
+  .phone-tx {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .phone-tx:last-child { border: none; }
+  .phone-tx-icon {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .phone-tx-info { flex: 1; }
+  .phone-tx-name { font-size: 0.75rem; font-weight: 500; }
+  .phone-tx-date { font-size: 0.62rem; color: var(--white-60); }
+  .phone-tx-amount { font-size: 0.78rem; font-weight: 600; }
+  .phone-tx-amount.neg { color: #e0e0e0; }
+  .phone-tx-amount.pos { color: var(--green); }
+
+  /* ---- STATS STRIP ---- */
+  .stats-strip {
+    padding: 32px 5vw;
+    border-top: 1px solid var(--card-border);
+    border-bottom: 1px solid var(--card-border);
+    display: flex; gap: 0; justify-content: space-around; flex-wrap: wrap;
+    background: var(--white-10);
+  }
+  .stat { text-align: center; padding: 12px 24px; }
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff, var(--blue-glow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label { font-size: 0.8rem; color: var(--white-60); margin-top: 2px; }
+
+  /* ---- SECTION BASE ---- */
+  section { padding: 100px 5vw; position: relative; }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--blue-glow);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    max-width: 700px;
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    color: var(--white-60);
+    font-size: 1.05rem;
+    max-width: 560px;
+    font-weight: 300;
+    margin-bottom: 56px;
+  }
+
+  /* ---- FEATURES GRID ---- */
+  .features-section { background: var(--navy2); }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .feature-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: border-color .3s, transform .3s, box-shadow .3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; left: -40px;
+    width: 100px; height: 100px;
+    background: var(--blue);
+    border-radius: 50%;
+    filter: blur(50px);
+    opacity: 0;
+    transition: opacity .4s;
+  }
+
+  .feature-card:hover {
+    border-color: rgba(10,75,218,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .feature-card:hover::before { opacity: .15; }
+
+  .feature-icon {
+    width: 48px; height: 48px;
+    background: rgba(10,75,218,0.15);
+    border: 1px solid rgba(10,75,218,0.3);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 18px;
+  }
+
+  .feature-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .feature-desc {
+    font-size: 0.88rem;
+    color: var(--white-60);
+    line-height: 1.65;
+  }
+
+  /* ---- USER JOURNEY ---- */
+  .journey-section { background: var(--navy); }
+
+  .journey-steps {
+    display: flex;
+    gap: 0;
+    position: relative;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .journey-connector {
+    position: absolute;
+    top: 28px; left: 28px; right: 28px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue) 0%, var(--cyan) 100%);
+    z-index: 0;
+  }
+
+  .journey-step {
+    flex: 1; min-width: 180px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    position: relative; z-index: 1;
+    padding: 0 16px;
+  }
+
+  .step-number {
+    width: 56px; height: 56px;
+    background: var(--navy2);
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--blue-glow);
+    margin-bottom: 20px;
+    transition: background .3s, border-color .3s;
+  }
+
+  .journey-step:hover .step-number {
+    background: var(--blue);
+    border-color: var(--cyan);
+    color: var(--white);
+  }
+
+  .step-emoji { font-size: 1.5rem; margin-bottom: 10px; }
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .step-desc { font-size: 0.78rem; color: var(--white-60); }
+  .step-optional {
+    font-size: 0.68rem;
+    color: var(--blue-glow);
+    background: rgba(10,75,218,0.15);
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-top: 6px;
+    display: inline-block;
+  }
+
+  /* ---- INTEGRATIONS ---- */
+  .integrations-section { background: var(--navy2); }
+
+  .integration-logos {
+    display: flex; flex-wrap: wrap; gap: 16px;
+  }
+
+  .integration-pill {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 100px;
+    padding: 10px 20px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+    transition: border-color .2s, transform .2s;
+  }
+  .integration-pill:hover { border-color: rgba(255,255,255,0.2); transform: scale(1.03); }
+  .integration-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ---- SECURITY / NFR ---- */
+  .security-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .security-item {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    padding: 20px 22px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .security-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+  .security-label { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+  .security-text { font-size: 0.8rem; color: var(--white-60); }
+
+  /* ---- METRICS ---- */
+  .metrics-section { background: var(--navy); }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+  }
+  .metric-card {
+    background: linear-gradient(135deg, rgba(10,75,218,0.15), rgba(0,212,255,0.05));
+    border: 1px solid rgba(10,75,218,0.25);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+    transition: transform .3s;
+  }
+  .metric-card:hover { transform: translateY(-4px); }
+  .metric-icon { font-size: 2rem; margin-bottom: 12px; }
+  .metric-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .metric-desc { font-size: 0.78rem; color: var(--white-60); }
+
+  /* ---- CTA BAND ---- */
+  .cta-band {
+    padding: 100px 5vw;
+    background: linear-gradient(135deg, #071226 0%, #0a1c3d 50%, #071226 100%);
+    border-top: 1px solid var(--card-border);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-band::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%; transform: translateX(-50%);
+    width: 500px; height: 400px;
+    background: radial-gradient(ellipse, rgba(10,75,218,0.3) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-band h2 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .cta-band p {
+    font-size: 1.1rem;
+    color: var(--white-60);
+    margin-bottom: 40px;
+    position: relative;
+  }
+
+  .cta-actions {
+    display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+    position: relative;
+  }
+
+  /* ---- FOOTER ---- */
+  footer {
+    background: #030810;
+    padding: 60px 5vw 32px;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 48px;
+  }
+
+  .footer-brand p {
+    font-size: 0.88rem;
+    color: var(--white-60);
+    max-width: 260px;
+    line-height: 1.7;
+    margin: 16px 0 0;
+  }
+
+  .footer-col h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--white-60);
+    margin-bottom: 18px;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 10px; }
+  .footer-col ul li a {
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    font-size: 0.88rem;
+    transition: color .2s;
+  }
+  .footer-col ul li a:hover { color: var(--white); }
+
+  .footer-bottom {
+    border-top: 1px solid var(--card-border);
+    padding-top: 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .footer-tagline {
+    color: rgba(255,255,255,0.25);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  /* ---- WAVE SVG animations ---- */
+  .wave-path { animation: waveMove 8s ease-in-out infinite; transform-origin: center; }
+  .wave-path:nth-child(2) { animation-delay: -2s; }
+  .wave-path:nth-child(3) { animation-delay: -4s; }
+  @keyframes waveMove {
+    0%,100% { d: path("M0,200 C100,160 200,240 300,200 C400,160 500,240 600,200 C700,160 800,240 900,200 L900,400 L0,400 Z"); }
+    50% { d: path("M0,220 C100,180 200,260 300,220 C400,180 500,260 600,220 C700,180 800,260 900,220 L900,400 L0,400 Z"); }
+  }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 900px) {
+    .hero-phone { display: none; }
+    .hero-content { max-width: 100%; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2.8rem; letter-spacing: -1.5px; }
+    .journey-steps { gap: 0; }
+  }
+
+  /* ---- SCROLL REVEAL ---- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+  .reveal-delay-5 { transition-delay: .5s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <!-- Wave logo -->
+    <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 20 Q10 10 17 17 Q24 24 30 14" stroke="url(#lg)" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M4 24 Q10 14 17 21 Q24 28 30 18" stroke="url(#lg)" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.6"/>
+      <defs>
+        <linearGradient id="lg" x1="4" y1="17" x2="30" y2="17" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#1a6fff"/>
+          <stop offset="1" stop-color="#00d4ff"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    Wind
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#journey">How it works</a></li>
+    <li><a href="#security">Security</a></li>
+    <li><a href="#integrations">Integrations</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#" class="btn-ghost">Log in</a>
+    <a href="#" class="btn-primary">Get started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <!-- Wave decoration -->
+  <svg class="wave-lines" viewBox="0 0 900 600" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,150 C150,80 300,220 450,150 C600,80 750,220 900,150" stroke="url(#wg1)" stroke-width="1.5" fill="none" opacity="0.8"/>
+    <path d="M0,200 C150,130 300,270 450,200 C600,130 750,270 900,200" stroke="url(#wg1)" stroke-width="1.2" fill="none" opacity="0.5"/>
+    <path d="M0,250 C150,180 300,320 450,250 C600,180 750,320 900,250" stroke="url(#wg1)" stroke-width="1" fill="none" opacity="0.3"/>
+    <path d="M0,300 C150,230 300,370 450,300 C600,230 750,370 900,300" stroke="url(#wg1)" stroke-width="0.8" fill="none" opacity="0.2"/>
+    <path d="M0,350 C150,280 300,420 450,350 C600,280 750,420 900,350" stroke="url(#wg1)" stroke-width="0.6" fill="none" opacity="0.1"/>
+    <defs>
+      <linearGradient id="wg1" x1="0" y1="0" x2="900" y2="0" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#1a6fff"/>
+        <stop offset="1" stop-color="#00d4ff"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      Now live on Web, iOS & Android
+    </div>
+    <h1>Crypto to Fiat.<br><span>Pay Anywhere.</span></h1>
+    <p class="hero-sub">Convert your cryptocurrencies to any fiat currency in the world and spend seamlessly with a Wind payment card — physical or digital.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-primary btn-large">Get your Wind card</a>
+      <a href="#features" class="btn-ghost btn-large">Explore features</a>
+    </div>
+    <div class="platforms">
+      <div class="platform-pill">🌐 Web App</div>
+      <div class="platform-pill">🍎 iOS App</div>
+      <div class="platform-pill">🤖 Android App</div>
+    </div>
+  </div>
+
+  <!-- Phone Mockup -->
+  <div class="hero-phone">
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-balance-label">Total Balance</div>
+      <div class="phone-balance"><sup>$</sup>5,680.<span style="font-size:1.4rem;color:rgba(255,255,255,0.5)">45</span></div>
+      <div class="phone-actions">
+        <div class="phone-action">
+          <div class="phone-action-icon">↑</div>
+          <span>Send</span>
+        </div>
+        <div class="phone-action">
+          <div class="phone-action-icon">↓</div>
+          <span>Receive</span>
+        </div>
+        <div class="phone-action">
+          <div class="phone-action-icon">⇄</div>
+          <span>Convert</span>
+        </div>
+        <div class="phone-action">
+          <div class="phone-action-icon">···</div>
+          <span>More</span>
+        </div>
+      </div>
+      <div class="phone-section-title">
+        <span>Recent Activity</span>
+        <span>See all</span>
+      </div>
+      <div class="phone-tx">
+        <div class="phone-tx-icon" style="background:rgba(255,165,0,0.15)">🛒</div>
+        <div class="phone-tx-info">
+          <div class="phone-tx-name">Amazon</div>
+          <div class="phone-tx-date">Apr 25</div>
+        </div>
+        <div class="phone-tx-amount neg">-$129.90</div>
+      </div>
+      <div class="phone-tx">
+        <div class="phone-tx-icon" style="background:rgba(0,229,160,0.15)">⇄</div>
+        <div class="phone-tx-info">
+          <div class="phone-tx-name">Crypto Convert</div>
+          <div class="phone-tx-date">Apr 24</div>
+        </div>
+        <div class="phone-tx-amount pos">+$350.00</div>
+      </div>
+      <div class="phone-tx">
+        <div class="phone-tx-icon" style="background:rgba(255,77,106,0.15)">🛍</div>
+        <div class="phone-tx-info">
+          <div class="phone-tx-name">AliExpress</div>
+          <div class="phone-tx-date">Apr 23</div>
+        </div>
+        <div class="phone-tx-amount neg">-$76.50</div>
+      </div>
+      <div class="phone-tx">
+        <div class="phone-tx-icon" style="background:rgba(255,165,0,0.15)">₿</div>
+        <div class="phone-tx-info">
+          <div class="phone-tx-name">Received (BTC)</div>
+          <div class="phone-tx-date">Apr 22</div>
+        </div>
+        <div class="phone-tx-amount pos">+0.0054 BTC</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat reveal">
+    <div class="stat-value">150+</div>
+    <div class="stat-label">Fiat Currencies Supported</div>
+  </div>
+  <div class="stat reveal reveal-delay-1">
+    <div class="stat-value">50+</div>
+    <div class="stat-label">Cryptocurrencies</div>
+  </div>
+  <div class="stat reveal reveal-delay-2">
+    <div class="stat-value">&lt;2s</div>
+    <div class="stat-label">Transaction Response</div>
+  </div>
+  <div class="stat reveal reveal-delay-3">
+    <div class="stat-value">99.9%</div>
+    <div class="stat-label">Platform Uptime</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-tag reveal">Key Features</div>
+  <h2 class="section-title reveal">Everything you need to spend crypto in the real world</h2>
+  <p class="section-sub reveal">From conversion to checkout, Wind handles the entire payment lifecycle so you can focus on what matters.</p>
+
+  <div class="features-grid">
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-icon">⇄</div>
+      <div class="feature-title">Crypto to Fiat Conversion</div>
+      <div class="feature-desc">Convert multiple cryptocurrencies to any fiat currency in the world with real-time exchange rates and minimal fees.</div>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <div class="feature-icon">🌍</div>
+      <div class="feature-title">Global Fiat Support</div>
+      <div class="feature-desc">Support all major and minor fiat currencies worldwide. Hold, convert, and spend in your preferred fiat currency.</div>
+    </div>
+    <div class="feature-card reveal reveal-delay-3">
+      <div class="feature-icon">💳</div>
+      <div class="feature-title">Payment Cards</div>
+      <div class="feature-desc">Instant virtual cards and physical Visa/Mastercard cards usable worldwide for online, in-store, ATM withdrawals, and POS.</div>
+    </div>
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-icon">🔒</div>
+      <div class="feature-title">Secure & Compliant</div>
+      <div class="feature-desc">Top-tier security with KYC/AML compliance, data encryption, fraud detection, and adherence to local regulations.</div>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <div class="feature-icon">🛒</div>
+      <div class="feature-title">Pay on Alibaba & AliExpress</div>
+      <div class="feature-desc">Shop directly on Alibaba and AliExpress using your Wind wallet. Simply select Wind at checkout.</div>
+    </div>
+    <div class="feature-card reveal reveal-delay-3">
+      <div class="feature-icon">📦</div>
+      <div class="feature-title">Pay on Amazon</div>
+      <div class="feature-desc">Complete Amazon purchases seamlessly through Wind. Your crypto, accepted at the world's largest marketplace.</div>
+    </div>
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Real-time Transactions</div>
+      <div class="feature-desc">Instant conversion and payments with real-time notifications and full transaction tracking built-in.</div>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <div class="feature-icon">📤</div>
+      <div class="feature-title">Crypto Transfers</div>
+      <div class="feature-desc">Send crypto to any wallet quickly and securely. QR scanning, address book, fee estimation, and status tracking.</div>
+    </div>
+    <div class="feature-card reveal reveal-delay-3">
+      <div class="feature-icon">🏦</div>
+      <div class="feature-title">Fiat Wallet & Bank Transfers</div>
+      <div class="feature-desc">Hold multiple fiat balances and withdraw to bank accounts via SEPA, SWIFT, and local rails worldwide.</div>
+    </div>
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-icon">👛</div>
+      <div class="feature-title">Multi-Crypto Wallet</div>
+      <div class="feature-desc">Store, send, receive, and manage multiple cryptocurrencies in one unified, secure wallet interface.</div>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <div class="feature-icon">📊</div>
+      <div class="feature-title">Activity & Insights</div>
+      <div class="feature-desc">Track all transactions, spending habits, conversions, and portfolio performance in real time.</div>
+    </div>
+    <div class="feature-card reveal reveal-delay-3" style="background:linear-gradient(135deg,rgba(10,75,218,0.2),rgba(0,212,255,0.05));border-color:rgba(10,75,218,0.3);">
+      <div class="feature-icon" style="background:rgba(10,75,218,0.3);">🚀</div>
+      <div class="feature-title">More Coming Soon</div>
+      <div class="feature-desc">DeFi integrations, staking rewards, crypto cashback on purchases, and advanced portfolio tools — all on the roadmap.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="journey-section" id="journey">
+  <div class="section-tag reveal">How It Works</div>
+  <h2 class="section-title reveal">Six steps from wallet to anywhere</h2>
+  <p class="section-sub reveal">Wind's streamlined journey gets you from crypto to checkout in moments.</p>
+
+  <div class="journey-steps" style="position:relative;">
+    <div class="journey-connector"></div>
+
+    <div class="journey-step reveal reveal-delay-1">
+      <div class="step-number">1</div>
+      <div class="step-emoji">👤</div>
+      <div class="step-title">Sign Up / Login</div>
+      <div class="step-desc">Create account and complete KYC verification.</div>
+    </div>
+
+    <div class="journey-step reveal reveal-delay-2">
+      <div class="step-number">2</div>
+      <div class="step-emoji">₿</div>
+      <div class="step-title">Add Crypto</div>
+      <div class="step-desc">Deposit crypto or receive from other wallets.</div>
+    </div>
+
+    <div class="journey-step reveal reveal-delay-3">
+      <div class="step-number">3</div>
+      <div class="step-emoji">⇄</div>
+      <div class="step-title">Convert to Fiat</div>
+      <div class="step-desc">Convert crypto to any fiat currency instantly.</div>
+      <span class="step-optional">Optional</span>
+    </div>
+
+    <div class="journey-step reveal reveal-delay-4">
+      <div class="step-number">4</div>
+      <div class="step-emoji">💳</div>
+      <div class="step-title">Get Wind Card</div>
+      <div class="step-desc">Get a digital card instantly or order a physical one.</div>
+    </div>
+
+    <div class="journey-step reveal reveal-delay-5">
+      <div class="step-number">5</div>
+      <div class="step-emoji">🛍</div>
+      <div class="step-title">Pay Anywhere</div>
+      <div class="step-desc">Pay in-store, online — Alibaba, AliExpress, Amazon and millions more.</div>
+    </div>
+
+    <div class="journey-step reveal reveal-delay-5">
+      <div class="step-number">6</div>
+      <div class="step-emoji">📤</div>
+      <div class="step-title">Send Crypto</div>
+      <div class="step-desc">Transfer crypto to any external wallet securely.</div>
+      <span class="step-optional">Optional</span>
+    </div>
+  </div>
+</section>
+
+<!-- INTEGRATIONS -->
+<section class="integrations-section" id="integrations">
+  <div class="section-tag reveal">Integrations</div>
+  <h2 class="section-title reveal">Connected to the networks that matter</h2>
+  <p class="section-sub reveal">Wind integrates with leading blockchains, payment rails, banks, merchants, and compliance providers.</p>
+
+  <div style="margin-bottom:32px;">
+    <div style="font-size:0.8rem;color:var(--white-60);margin-bottom:14px;font-weight:500;text-transform:uppercase;letter-spacing:1.5px;">Blockchain Networks</div>
+    <div class="integration-logos reveal">
+      <div class="integration-pill"><span class="dot" style="background:#f7931a;"></span>Bitcoin (BTC)</div>
+      <div class="integration-pill"><span class="dot" style="background:#627eea;"></span>Ethereum (ETH)</div>
+      <div class="integration-pill"><span class="dot" style="background:#26a17b;"></span>USDT</div>
+      <div class="integration-pill"><span class="dot" style="background:#2775ca;"></span>USD Coin</div>
+      <div class="integration-pill"><span class="dot" style="background:#f0b90b;"></span>BNB Chain</div>
+      <div class="integration-pill"><span class="dot" style="background:#9945ff;"></span>Solana (SOL)</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:32px;">
+    <div style="font-size:0.8rem;color:var(--white-60);margin-bottom:14px;font-weight:500;text-transform:uppercase;letter-spacing:1.5px;">Payment Networks</div>
+    <div class="integration-logos reveal reveal-delay-1">
+      <div class="integration-pill"><span class="dot" style="background:#1a1f71;"></span>Visa</div>
+      <div class="integration-pill"><span class="dot" style="background:#eb001b;"></span>Mastercard</div>
+      <div class="integration-pill"><span class="dot" style="background:#003087;"></span>SEPA</div>
+      <div class="integration-pill"><span class="dot" style="background:#00a3e0;"></span>SWIFT</div>
+      <div class="integration-pill"><span class="dot" style="background:#555;"></span>Local Rails</div>
+    </div>
+  </div>
+
+  <div>
+    <div style="font-size:0.8rem;color:var(--white-60);margin-bottom:14px;font-weight:500;text-transform:uppercase;letter-spacing:1.5px;">E-Commerce Partners</div>
+    <div class="integration-logos reveal reveal-delay-2">
+      <div class="integration-pill"><span class="dot" style="background:#ff6a00;"></span>Alibaba</div>
+      <div class="integration-pill"><span class="dot" style="background:#e43226;"></span>AliExpress</div>
+      <div class="integration-pill"><span class="dot" style="background:#ff9900;"></span>Amazon</div>
+      <div class="integration-pill"><span class="dot" style="background:#0070ba;"></span>KYC/AML Providers</div>
+      <div class="integration-pill"><span class="dot" style="background:#00e5a0;"></span>Fraud Detection</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY / NFR -->
+<section id="security" style="background:var(--navy);">
+  <div class="section-tag reveal">Security & Reliability</div>
+  <h2 class="section-title reveal">Built on enterprise-grade foundations</h2>
+  <p class="section-sub reveal">Non-functional requirements that protect your assets and guarantee the experience you deserve.</p>
+
+  <div class="security-grid">
+    <div class="security-item reveal reveal-delay-1">
+      <div class="security-icon">🔐</div>
+      <div>
+        <div class="security-label">Security</div>
+        <div class="security-text">End-to-end encryption, multi-factor authentication, and secure key management (MPC/HSM).</div>
+      </div>
+    </div>
+    <div class="security-item reveal reveal-delay-2">
+      <div class="security-icon">⚡</div>
+      <div>
+        <div class="security-label">Performance</div>
+        <div class="security-text">Under 2-second transaction response (excluding blockchain confirmations).</div>
+      </div>
+    </div>
+    <div class="security-item reveal reveal-delay-3">
+      <div class="security-icon">📈</div>
+      <div>
+        <div class="security-label">Scalability</div>
+        <div class="security-text">Support for millions of users and high transaction volumes without degradation.</div>
+      </div>
+    </div>
+    <div class="security-item reveal reveal-delay-1">
+      <div class="security-icon">🛡</div>
+      <div>
+        <div class="security-label">Availability</div>
+        <div class="security-text">99.9% uptime with disaster recovery and redundant infrastructure worldwide.</div>
+      </div>
+    </div>
+    <div class="security-item reveal reveal-delay-2">
+      <div class="security-icon">🌐</div>
+      <div>
+        <div class="security-label">Usability</div>
+        <div class="security-text">Intuitive, clean UI/UX with multi-language support for a global audience.</div>
+      </div>
+    </div>
+    <div class="security-item reveal reveal-delay-3">
+      <div class="security-icon">🔧</div>
+      <div>
+        <div class="security-label">Compatibility</div>
+        <div class="security-text">Cross-browser and device compatibility across Web, iOS, and Android platforms.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUCCESS METRICS -->
+<section class="metrics-section">
+  <div class="section-tag reveal">Success Metrics</div>
+  <h2 class="section-title reveal">How we measure what matters</h2>
+  <p class="section-sub reveal">Wind's success is defined by real user outcomes and financial performance across every product dimension.</p>
+
+  <div class="metrics-grid">
+    <div class="metric-card reveal reveal-delay-1">
+      <div class="metric-icon">👥</div>
+      <div class="metric-label">User Growth</div>
+      <div class="metric-desc">Monthly Active Users tracked across all platforms</div>
+    </div>
+    <div class="metric-card reveal reveal-delay-2">
+      <div class="metric-icon">💰</div>
+      <div class="metric-label">Transaction Volume</div>
+      <div class="metric-desc">Crypto & Fiat conversion and payment volume</div>
+    </div>
+    <div class="metric-card reveal reveal-delay-3">
+      <div class="metric-icon">💳</div>
+      <div class="metric-label">Card Adoption</div>
+      <div class="metric-desc">Physical and digital card issuance and usage rate</div>
+    </div>
+    <div class="metric-card reveal reveal-delay-1">
+      <div class="metric-icon">🛒</div>
+      <div class="metric-label">Merchant Payments</div>
+      <div class="metric-desc">Volume on Alibaba, AliExpress, and Amazon</div>
+    </div>
+    <div class="metric-card reveal reveal-delay-2">
+      <div class="metric-icon">📤</div>
+      <div class="metric-label">Crypto Transfers</div>
+      <div class="metric-desc">Peer-to-peer and wallet-to-wallet transfer volume</div>
+    </div>
+    <div class="metric-card reveal reveal-delay-3">
+      <div class="metric-icon">⭐</div>
+      <div class="metric-label">User Satisfaction</div>
+      <div class="metric-desc">NPS Score — measuring loyalty and recommendation rate</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="cta-band">
+  <h2 class="reveal">The freedom to convert.<br>The power to pay.</h2>
+  <p class="reveal reveal-delay-1">Join thousands of crypto holders who spend smarter with Wind.</p>
+  <div class="cta-actions reveal reveal-delay-2">
+    <a href="#" class="btn-primary btn-large">Create free account</a>
+    <a href="#" class="btn-ghost btn-large">View pricing</a>
+  </div>
+  <div style="margin-top:32px;font-size:0.8rem;color:rgba(255,255,255,0.25)" class="reveal reveal-delay-3">
+    No hidden fees &nbsp;·&nbsp; KYC compliant &nbsp;·&nbsp; Available on Web, iOS & Android
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo" style="font-size:1.2rem;">
+        <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px;">
+          <path d="M4 20 Q10 10 17 17 Q24 24 30 14" stroke="url(#lg2)" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M4 24 Q10 14 17 21 Q24 28 30 18" stroke="url(#lg2)" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.6"/>
+          <defs>
+            <linearGradient id="lg2" x1="4" y1="17" x2="30" y2="17" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#1a6fff"/><stop offset="1" stop-color="#00d4ff"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        Wind
+      </a>
+      <p>Convert your crypto. Pay the world. Wind is the bridge between digital assets and everyday life.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#">Features</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">Cards</a></li>
+        <li><a href="#">Crypto Wallet</a></li>
+        <li><a href="#">Business</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Investors</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 Wind Finance Ltd. All rights reserved.</div>
+    <div class="footer-tagline">Wind — The freedom to convert. The power to pay. Anywhere.</div>
+    <div>www.wind.finance</div>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Smooth active nav links
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--white)' : '';
+    });
+  });
+</script>
+</body>
+</html>
